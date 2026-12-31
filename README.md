@@ -17,12 +17,24 @@ python3 credit_ledger.py add e2b sandbox 100 --expires 2028-01-01
 # what should I burn first?
 python3 credit_ledger.py report
 
-# record spending
+# record spending (deducts from the soonest-expiring credit first)
 python3 credit_ledger.py spend databricks 12.5
+
+# only what expires in the next 30 days, as JSON for scripts/cron
+python3 credit_ledger.py report --within 30 --json
+```
+
+Example `report` output:
+
+```text
+databricks       claude-opus                       400.0$  expires 2027-01-27 (27d) !! <=30d
+e2b              sandbox                           100.0$  expires 2028-01-01 (366d)
 ```
 
 `report` sorts live credits by expiry, flags anything expiring within
-30 days, and pushes expired credits to the bottom. The ledger lives in
+30 days (`--warn-days` to change), and pushes expired credits to the
+bottom. `spend` always charges the soonest-expiring live credit for
+that provider, never an expired one. The ledger lives in
 `~/.llm-credits.json` by default (`--file` to override).
 
 ## Tests
